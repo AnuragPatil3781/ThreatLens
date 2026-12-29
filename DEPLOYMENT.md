@@ -1,0 +1,118 @@
+# Deployment Tracker - Anurag Patil
+
+Goal: get live demo links for all 3 projects, then add them to the resume PDF and the portfolio.
+
+| # | Project | Backend | Frontend | Live URL | Status |
+|---|---|---|---|---|---|
+| 1 | ThreatLens | Render (FastAPI + Postgres) | Render static site (Vite build) | - | IN PROGRESS |
+| 2 | Employee Management System | Render (Spring Boot + H2) | GitHub Pages / Render static | - | TODO |
+| 3 | AI Resume Analyzer | Streamlit Community Cloud | - | - | TODO |
+
+---
+
+## 1. ThreatLens
+
+Repo: https://github.com/AnuragPatil3781/ThreatLens (full project at repo root: backend/, frontend/, demo_site/, collector/, nginx/, scripts/, plus new deploy/demo-stack/ and a root Dockerfile for the demo stack)
+
+### 1a. Render Postgres
+- [ ] Dashboard -> New + -> Postgres
+- [ ] Name: `threatlens-db`, Region: Singapore, Plan: Free
+- [ ] After creation, copy **Internal Database URL**
+- URL:
+
+### 1b. Render Web Service (backend)
+- [ ] New + -> Web Service -> connect repo `AnuragPatil3781/ThreatLens` (branch `main`)
+- [ ] Name: `threatlens-api` | Region: Singapore | Root Directory: `backend`
+- [ ] Runtime: Python 3 | Plan: Free
+- [ ] Build Command: `pip install -r requirements.txt`
+- [ ] Start Command: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- [ ] Environment variables:
+  - `DATABASE_URL` = Internal Database URL from 1a
+  - `PYTHON_VERSION` = `3.12.8`
+  - `ENV` = `production`
+  - `JWT_SECRET` = (random string)
+  - `DB_POOL_SIZE` = `5`
+  - `DB_MAX_OVERFLOW` = `5`
+  - `CORS_ORIGINS` = (frontend URL from 1c, fill later)
+- Backend URL:
+- [ ] Verify: `GET <backend>/health` -> `{"status":"ok"}`
+- [ ] Verify: `GET <backend>/docs` loads
+
+### 1c. Render Static Site (frontend)
+- [ ] New + -> Static Site -> same repo, branch `main`
+- [ ] Name: `threatlens-dashboard` | Root Directory: `frontend`
+- [ ] Build Command: `npm install && npm run build`
+- [ ] Publish Directory: `dist`
+- [ ] Environment variables:
+  - `VITE_API_URL` = `<backend URL>`
+  - `VITE_WS_URL` = `wss://<backend host>/ws/alerts`
+- Frontend URL:
+- [ ] Fill backend `CORS_ORIGINS` with frontend URL and let it redeploy
+
+### 1d. Demo stack (nginx + demo portal + collector) - Docker service
+The repo root now has a `Dockerfile` that bundles:
+- `demo_site/` (FastAPI demo portal: login, profile, admin, Attack Lab)
+- `collector/collector.py` (tails the nginx JSON access log and pushes events to the backend)
+- `deploy/demo-stack/start.sh` + `deploy/demo-stack/nginx.conf` (nginx fronts the portal; the access log is written to `/var/log/nginx/threatlens.json.log`)
+
+- [ ] New + -> Docker -> connect repo `AnuragPatil3781/ThreatLens`
+- [ ] Name: `threatlens-demo` | Region: Singapore | Plan: Free
+- [ ] Dockerfile Path: `Dockerfile` (at repo root)
+- [ ] Environment variables:
+  - `THREATLENS_API_URL` = `<backend URL>`
+  - `INGEST_API_KEY` = same value as backend
+  - `IP_HASH_SECRET` = same value as backend
+  - `PORTAL_SESSION_SECRET` = (random string)
+- Notes:
+  - `start.sh` renders the nginx config using Render's `$PORT`, starts uvicorn on 127.0.0.1:8080, starts the collector, then execs nginx in the foreground.
+  - The portal is reachable at the service URL; sign in as `alice / demo123` or `admin / admin123` (or use "Switch user" in DEMO_MODE).
+  - The Attack Lab (in the portal) fires real HTTP requests that flow into the backend as alerts.
+
+### 1e. Populate demo data
+- [ ] Run `scripts/generate_logs.py` against backend URL (locally, Python 3.14)
+- [ ] Confirm alerts appear on dashboard + alerts API
+
+Notes:
+- Free Render web services sleep after ~15 min idle; first load takes ~1 min (cold start).
+- Ollama is not available on Render; AI explanation/chat endpoints degrade gracefully (returns None -> no explanation). Detection, scoring, alerts, WebSocket, dashboard all work.
+- Render free Postgres may expire after a trial window; if it expires, move the DB to Neon (free, no expiry) and update `DATABASE_URL`.
+
+---
+
+## 2. Employee Management System
+
+Repos:
+- Backend: https://github.com/AnuragPatil3781/Employee-Crud-backend (Spring Boot 3.3.5, Java 17, MySQL)
+- Frontend: https://github.com/AnuragPatil3781/Employee-CRUD-Frontend (single `index.html`, Bootstrap)
+
+Needed changes before deploy:
+- [ ] Backend `pom.xml`: add H2 runtime dependency
+- [ ] Backend `application.properties`: use `server.port=${PORT:8082}` and H2 in-memory datasource (or env-driven)
+- [ ] Commit/push these changes to GitHub
+- [ ] Render Web Service from backend repo: build `./mvnw -B clean package -DskipTests`, start `java -jar target/crud-0.0.1-SNAPSHOT.jar`
+- [ ] Update frontend `index.html`: replace 5x `http://localhost:8082/api/employee` with the Render backend URL
+- [ ] Commit/push frontend; enable GitHub Pages (or Render static site)
+- [ ] Verify CRUD works from live frontend
+
+Live URLs:
+- Backend:
+- Frontend:
+
+---
+
+## 3. AI Resume Analyzer
+
+Repo: https://github.com/AnuragPatil3781/AI-Resume-Analyzer (Python + Streamlit)
+
+Blockers to fix first:
+- [ ] `requirements.txt` pins 2022 versions (streamlit 1.12.2, spacy 2.3.5, numpy 1.23.2, pdfminer3, pyresparser 1.0.6) - will not install on Streamlit Cloud's current Python.
+- [ ] `pymysql.connect(host='localhost', ...)` in `App.py` - admin section depends on a local MySQL DB `cvv`.
+- [ ] `from pyresparser import ResumeParser` - repo ships only `pyresparser/resume_parser.py`, not a full package; relies on the pip package + its bundled custom spaCy model + `en_core_web_sm`.
+
+Plan:
+- [ ] Create a deployable copy/branch with modern requirements (streamlit, spacy + en_core_web_sm, pdfminer.six, streamlit-tags, plotly, pandas, nltk)
+- [ ] Replace/repair resume parsing path and guard the admin DB section
+- [ ] Push to GitHub, connect repo at share.streamlit.io (main file `App.py`)
+- [ ] Verify live app
+
+Live URL:
