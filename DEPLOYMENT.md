@@ -19,7 +19,7 @@ Repo: https://github.com/AnuragPatil3781/ThreatLens (full project at repo root: 
 - [x] Create a project (e.g., `threatlens`)
 - [x] Create a database (e.g., `neondb`)
 - [x] Copy the **connection string** (starts with `postgresql://...`)
-- URL: `postgresql://neondb_owner:npg_0KpJivO4HmdZ@ep-floral-butterfly-bomt3kbs-pooler.c-11.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require`
+- URL: <neon connection string to be filled>
 
 ### 1b. Render Web Service (backend)
 - [ ] New + -> Web Service -> connect repo `AnuragPatil3781/ThreatLens` (branch `main`)
