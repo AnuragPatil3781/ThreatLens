@@ -35,9 +35,9 @@ Repo: https://github.com/AnuragPatil3781/ThreatLens (full project at repo root: 
   - `DB_POOL_SIZE` = `5`
   - `DB_MAX_OVERFLOW` = `5`
   - `CORS_ORIGINS` = (frontend URL from 1c, fill later)
-- Backend URL:
-- [ ] Verify: `GET <backend>/health` -> `{"status":"ok"}`
-- [ ] Verify: `GET <backend>/docs` loads
+- Backend URL: `https://threatlens-api-htd9.onrender.com`
+- [x] Verify: `GET https://threatlens-api-htd9.onrender.com/health` -> `{"status":"ok"}`
+- [x] Verify: `GET https://threatlens-api-htd9.onrender.com/docs` loads
 
 ### 1c. Render Static Site (frontend)
 - [ ] New + -> Static Site -> same repo, branch `main`
