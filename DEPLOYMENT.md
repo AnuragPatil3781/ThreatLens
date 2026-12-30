@@ -4,8 +4,8 @@ Goal: get live demo links for all 3 projects, then add them to the resume PDF an
 
 | # | Project | Backend | Frontend | Live URL | Status |
 |---|---|---|---|---|---|
-| 1 | ThreatLens | Render (FastAPI + Postgres) | Render static site (Vite build) | - | IN PROGRESS |
-| 2 | Employee Management System | Render (Spring Boot + H2) | GitHub Pages / Render static | - | TODO |
+| 1 | ThreatLens | Render (FastAPI + Postgres) | Render static site (Vite build) | https://threatlens-api-htd9.onrender.com | COMPLETE |
+| 2 | Employee Management System | Render (Spring Boot + H2) | GitHub Pages / Render static | - | IN PROGRESS |
 | 3 | AI Resume Analyzer | Streamlit Community Cloud | - | - | TODO |
 
 ---
@@ -87,11 +87,11 @@ Repos:
 - Frontend: https://github.com/AnuragPatil3781/Employee-CRUD-Frontend (single `index.html`, Bootstrap)
 
 Needed changes before deploy:
-- [ ] Backend `pom.xml`: add H2 runtime dependency
-- [ ] Backend `application.properties`: use `server.port=${PORT:8082}` and H2 in-memory datasource (or env-driven)
+- [x] Backend `pom.xml`: add H2 runtime dependency (`com.h2database:h2:2.2.224`)
+- [x] Backend `application.properties`: use `spring.datasource.url=jdbc:h2:mem:testdb` and `server.port=${PORT:8082}`
 - [ ] Commit/push these changes to GitHub
 - [ ] Render Web Service from backend repo: build `./mvnw -B clean package -DskipTests`, start `java -jar target/crud-0.0.1-SNAPSHOT.jar`
-- [ ] Update frontend `index.html`: replace 5x `http://localhost:8082/api/employee` with the Render backend URL
+- [ ] Update frontend `index.html`: replace 5x `http://localhost:8082/api/employee` with the Render backend URL `<backend URL>`
 - [ ] Commit/push frontend; enable GitHub Pages (or Render static site)
 - [ ] Verify CRUD works from live frontend
 
@@ -106,13 +106,13 @@ Live URLs:
 Repo: https://github.com/AnuragPatil3781/AI-Resume-Analyzer (Python + Streamlit)
 
 Blockers to fix first:
-- [ ] `requirements.txt` pins 2022 versions (streamlit 1.12.2, spacy 2.3.5, numpy 1.23.2, pdfminer3, pyresparser 1.0.6) - will not install on Streamlit Cloud's current Python.
-- [ ] `pymysql.connect(host='localhost', ...)` in `App.py` - admin section depends on a local MySQL DB `cvv`.
-- [ ] `from pyresparser import ResumeParser` - repo ships only `pyresparser/resume_parser.py`, not a full package; relies on the pip package + its bundled custom spaCy model + `en_core_web_sm`.
+- [ ] `requirements.txt`: modernize from 2022 pins (streamlit 1.12.2, spacy 2.3.5, numpy 1.23.2, pdfminer3, pyresparser 1.0.6) → use streamlit 1.28+, spacy 3.6+, pdfminer.six, streamlit-tags, plotly, pandas, nltk; guard `pyresparser` import
+- [ ] `App.py`: replace `pymysql.connect(host='localhost', ...)` with fallback/conditional DB; guard admin section so it doesn't crash without local MySQL `cvv`
+- [ ] `en_core_web_sm` spaCy model must be installed (`python -m spacy download en_core_web_sm`); replace `pyresparser` with custom parsing using pdfminer.six + nltk if needed
 
 Plan:
-- [ ] Create a deployable copy/branch with modern requirements (streamlit, spacy + en_core_web_sm, pdfminer.six, streamlit-tags, plotly, pandas, nltk)
-- [ ] Replace/repair resume parsing path and guard the admin DB section
+- [ ] Create modernized `requirements.txt` with compatible versions for Streamlit Cloud
+- [ ] Fix `App.py` to guard the MySQL-dependent admin section
 - [ ] Push to GitHub, connect repo at share.streamlit.io (main file `App.py`)
 - [ ] Verify live app
 
