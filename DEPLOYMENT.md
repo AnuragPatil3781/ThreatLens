@@ -14,7 +14,6 @@ Repo: https://github.com/AnuragPatil3781/ThreatLens
 - [x] Sign up at https://neon.tech
 - [x] Create project `threatlens`
 - [x] Create database `neondb`
-- [x] Connection string: `postgresql+psycopg://neondb_owner:npg_0KpJivO4HmdZ@ep-floral-butterfly-bomt3kbs-pooler.c-11.us-east-2.aws.neon.tech/neondb?sslmode=require`
 
 ### 1b. Render Web Service (backend)
 - Name: `threatlens-api` | Region: Singapore | Plan: Free
