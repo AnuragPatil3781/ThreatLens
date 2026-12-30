@@ -15,11 +15,11 @@ Goal: get live demo links for all 3 projects, then add them to the resume PDF an
 Repo: https://github.com/AnuragPatil3781/ThreatLens (full project at repo root: backend/, frontend/, demo_site/, collector/, nginx/, scripts/, plus new deploy/demo-stack/ and a root Dockerfile for the demo stack)
 
 ### 1a. Neon Postgres (free)
-- [ ] Sign up at https://neon.tech (GitHub sign-in or email)
-- [ ] Create a project (e.g., `threatlens`)
-- [ ] Create a database (e.g., `threatlens`)
-- [ ] Copy the **connection string** (starts with `postgresql://...`)
-- URL:
+- [x] Sign up at https://neon.tech (GitHub sign-in or email)
+- [x] Create a project (e.g., `threatlens`)
+- [x] Create a database (e.g., `neondb`)
+- [x] Copy the **connection string** (starts with `postgresql://...`)
+- URL: `postgresql://neondb_owner:npg_0KpJivO4HmdZ@ep-floral-butterfly-bomt3kbs-pooler.c-11.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require`
 
 ### 1b. Render Web Service (backend)
 - [ ] New + -> Web Service -> connect repo `AnuragPatil3781/ThreatLens` (branch `main`)
