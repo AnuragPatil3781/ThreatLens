@@ -14,10 +14,11 @@ Goal: get live demo links for all 3 projects, then add them to the resume PDF an
 
 Repo: https://github.com/AnuragPatil3781/ThreatLens (full project at repo root: backend/, frontend/, demo_site/, collector/, nginx/, scripts/, plus new deploy/demo-stack/ and a root Dockerfile for the demo stack)
 
-### 1a. Render Postgres
-- [ ] Dashboard -> New + -> Postgres
-- [ ] Name: `threatlens-db`, Region: Singapore, Plan: Free
-- [ ] After creation, copy **Internal Database URL**
+### 1a. Neon Postgres (free)
+- [ ] Sign up at https://neon.tech (GitHub sign-in or email)
+- [ ] Create a project (e.g., `threatlens`)
+- [ ] Create a database (e.g., `threatlens`)
+- [ ] Copy the **connection string** (starts with `postgresql://...`)
 - URL:
 
 ### 1b. Render Web Service (backend)
@@ -27,7 +28,7 @@ Repo: https://github.com/AnuragPatil3781/ThreatLens (full project at repo root: 
 - [ ] Build Command: `pip install -r requirements.txt`
 - [ ] Start Command: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - [ ] Environment variables:
-  - `DATABASE_URL` = Internal Database URL from 1a
+  - `DATABASE_URL` = Neon connection string from 1a
   - `PYTHON_VERSION` = `3.12.8`
   - `ENV` = `production`
   - `JWT_SECRET` = (random string)
@@ -75,7 +76,7 @@ The repo root now has a `Dockerfile` that bundles:
 Notes:
 - Free Render web services sleep after ~15 min idle; first load takes ~1 min (cold start).
 - Ollama is not available on Render; AI explanation/chat endpoints degrade gracefully (returns None -> no explanation). Detection, scoring, alerts, WebSocket, dashboard all work.
-- Render free Postgres may expire after a trial window; if it expires, move the DB to Neon (free, no expiry) and update `DATABASE_URL`.
+- Neon free tier has no expiry; `DATABASE_URL` points to the Neon connection string.
 
 ---
 
